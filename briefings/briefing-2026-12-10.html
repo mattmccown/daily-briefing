@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#2563eb">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Briefing">
+<link rel="apple-touch-icon" sizes="192x192" href="/icon-192.png">
+<link rel="manifest" href="/manifest.json?key=a8x3kM9pQw2z">
+<title>Daily Briefing — Thursday, December 10, 2026</title>
+<style>
+:root {
+  --bg: #fafafa;
+  --card: #ffffff;
+  --text: #1a1a2e;
+  --muted: #666;
+  --accent: #2563eb;
+  --border: #e5e7eb;
+  --success: #059669;
+  --warning: #d97706;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0f172a;
+    --card: #1e293b;
+    --text: #e2e8f0;
+    --muted: #94a3b8;
+    --accent: #60a5fa;
+    --border: #334155;
+    --success: #34d399;
+    --warning: #fbbf24;
+  }
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Inter', Roboto, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.6;
+  padding: 0;
+}
+.container {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 2rem 1rem;
+}
+header {
+  text-align: center;
+  padding: 2rem 0 1rem;
+  border-bottom: 2px solid var(--accent);
+  margin-bottom: 2rem;
+}
+header h1 { font-size: 1.5rem; color: var(--accent); }
+header .date { color: var(--muted); font-size: 0.9rem; }
+h2 {
+  font-size: 1.2rem;
+  margin-top: 2rem;
+  margin-bottom: 0.75rem;
+  padding-bottom: 0.3rem;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+h3 {
+  font-size: 1.05rem;
+  margin-top: 1.25rem;
+  margin-bottom: 0.5rem;
+  color: var(--muted);
+}
+strong { font-weight: 600; }
+em { font-style: italic; }
+code {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  padding: 1px 4px;
+  font-size: 0.85em;
+  font-family: 'SF Mono', 'Fira Code', monospace;
+}
+.feedback { margin-left: auto; font-size: 0.85rem; opacity: 0.5; transition: opacity 0.2s; }
+h2:hover .feedback { opacity: 1; }
+.thumb-up, .thumb-down {
+  background: none;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 2px 6px;
+  cursor: pointer;
+  font-size: 0.85rem;
+  transition: all 0.15s;
+}
+.thumb-up:hover { background: var(--success); color: white; }
+.thumb-down:hover { background: #dc2626; color: white; }
+.thumb-up.voted, .thumb-down.voted { opacity: 0.5; pointer-events: none; }
+.bookmark-btn {
+  background: none;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 2px 6px;
+  cursor: pointer;
+  font-size: 0.85rem;
+  margin-left: 0.25rem;
+}
+.bookmark-btn:hover, .bookmark-btn.saved { background: var(--accent); color: white; }
+.bookmark-btn:disabled { opacity: 0.6; cursor: wait; }
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 0.75rem 0;
+  font-size: 0.9rem;
+}
+th, td {
+  text-align: left;
+  padding: 6px 10px;
+  border-bottom: 1px solid var(--border);
+}
+th { font-weight: 600; color: var(--accent); }
+ul { margin: 0.5rem 0 0.5rem 1.5rem; }
+li { margin: 0.25rem 0; }
+p { margin: 0.5rem 0; }
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; }
+.weather-summary {
+  display: flex;
+  gap: 2rem;
+  flex-wrap: wrap;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 1rem;
+  margin: 1rem 0;
+}
+.weather-main { font-size: 2rem; font-weight: 700; }
+.weather-detail { color: var(--muted); font-size: 0.9rem; }
+footer {
+  margin-top: 3rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--border);
+  text-align: center;
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+.toast {
+  position: fixed;
+  bottom: 2rem;
+  right: 2rem;
+  background: var(--accent);
+  color: white;
+  padding: 0.5rem 1rem;
+  border-radius: 8px;
+  font-size: 0.85rem;
+  opacity: 0;
+  transition: opacity 0.3s;
+  pointer-events: none;
+}
+.toast.show { opacity: 1; }
+</style>
+</head>
+<body>
+<div class="container">
+<header>
+  <h1>📋 Daily Briefing</h1>
+  <div class="date">Thursday, December 10, 2026</div>
+  <p style="margin-top:0.5rem;font-size:0.85rem"><a href="/?key=a8x3kM9pQw2z" target="_self">📋 Previous briefings</a> · <a href="/bookmarks.html?key=a8x3kM9pQw2z" target="_self">🔖 Bookmarks</a></p>
+</header>
+<main>
+<p># Daily Briefing — Thursday, December 10, 2026</p>
+<h2 id="calendar">📅 Calendar</h2>
+<ul>
+<li><span class="item-feedback" data-id="Madrigal Dinner (Wind Ensemble only)" data-section="calendar"><a href="https://daily-briefing-worker.mfmccown.workers.dev/api/click?url=https%3A%2F%2Fwww.google.com%2Fcalendar%2Fevent%3Feid%3DXzZjcGowY2piZTFoN2NzOW1laHI3Y3QxcGRwbm1hczNqY3BsamdvamljYyAxNThqbjRhY3ZjanUybDgzbG91NDg0MjBwbXNoNGM1cEBp&section=calendar&date=2026-12-10" target="_self" rel="noopener">Madrigal Dinner (Wind Ensemble only)</a> [Lafayette High School Calendar] <button class="thumb-up" onclick="voteItem('calendar','Madrigal Dinner (Wind Ensemble only)','up')">👍</button><button class="thumb-down" onclick="voteItem('calendar','Madrigal Dinner (Wind Ensemble only)','down')">👎</button><button class="bookmark-btn" data-bookmark-url="https://www.google.com/calendar/event?eid=XzZjcGowY2piZTFoN2NzOW1laHI3Y3QxcGRwbm1hczNqY3BsamdvamljYyAxNThqbjRhY3ZjanUybDgzbG91NDg0MjBwbXNoNGM1cEBp" data-bookmark-title="Madrigal Dinner (Wind Ensemble only)" data-bookmark-section="calendar" type="button" aria-label="Bookmark this item">🔖 Bookmark</button></span></li>
+</ul>
+<h2 id="weather-wildwood-mo">🌤️ Weather — Wildwood, MO</h2>
+<table><thead><tr>
+<th>Day</th>
+<th>Condition</th>
+<th>High/Low</th>
+<th>Precip</th>
+<th>Wind</th>
+</tr></thead><tbody>
+<tr>
+<td><strong>Today</strong></td>
+<td>Light Rain Likely</td>
+<td>44°F / 31°F</td>
+<td>61%</td>
+<td>8 to 15 mph W</td>
+</tr>
+<tr>
+<td><strong>Tonight</strong></td>
+<td>Chance Light Rain</td>
+<td>— / 31°F</td>
+<td>38%</td>
+<td>5 mph W</td>
+</tr>
+<tr>
+<td>Friday</td>
+<td>Sunny</td>
+<td>57°F / 43°F</td>
+<td>0%</td>
+<td>2 to 7 mph S</td>
+</tr>
+<tr>
+<td>Saturday</td>
+<td>Mostly Sunny then Slight Chance Light Rain</td>
+<td>59°F / 32°F</td>
+<td>24%</td>
+<td>12 to 16 mph S</td>
+</tr>
+<tr>
+<td>Sunday</td>
+<td>Partly Sunny</td>
+<td>43°F / 25°F</td>
+<td>13%</td>
+<td>3 mph N</td>
+</tr>
+<tr>
+<td>Monday</td>
+<td>Slight Chance Light Snow then Partly Sunny</td>
+<td>43°F / 24°F</td>
+<td>15%</td>
+<td>6 mph NW</td>
+</tr>
+<tr>
+<td>Tuesday</td>
+<td>Sunny</td>
+<td>41°F / 24°F</td>
+<td>1%</td>
+<td>3 to 7 mph W</td>
+</tr>
+<tr>
+<td>Wednesday</td>
+<td>Mostly Sunny</td>
+<td>45°F / —</td>
+<td>3%</td>
+<td>3 to 8 mph SW</td>
+</tr>
+</tbody></table>
+<h2 id="openrouter-budget">💰 OpenRouter Budget</h2>
+<h3>OpenRouter</h3>
+<p><strong>$0.00</strong> / $20.00 (0.0%) used</p>
+<p><code>█░░░░░░░░░░░░░░░░░░░</code></p>
+<p>📊 Daily: $0.00 · Remaining: <strong>$20.00</strong></p>
+<p>📈 ✅ On track</p>
+<h3>OpenAI Codex (separate from OpenRouter)</h3>
+<table><thead><tr>
+<th>Metric</th>
+<th>Value</th>
+</tr></thead><tbody>
+<tr>
+<td>Weekly limit used</td>
+<td><strong>0.0%</strong></td>
+</tr>
+<tr>
+<td>Weekly reset</td>
+<td>Thu 2:00 AM CT</td>
+</tr>
+<tr>
+<td>Latest session usage</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Spend</td>
+<td>— (no monetary cost in local Codex data)</td>
+</tr>
+<tr>
+<td>Source/status</td>
+<td>Official Codex usage endpoint · available · 2026-12-10T11:30:44.393957+00:00</td>
+</tr>
+</tbody></table>
+<h2 id="feed-highlights">📰 Feed Highlights</h2>
+<h3>AI &amp; ML</h3>
+<ul>
+<li><span class="item-feedback" data-id="Agents That Wake Up: How CUGA Listens, Acts and Reports Back" data-section="feed-highlights"><a href="https://huggingface.co/blog/ibm-research/cuga-agents-that-wake-up" target="_self" rel="noopener noreferrer">Agents That Wake Up: How CUGA Listens, Acts and Reports Back</a> — <em>Hugging Face Blog</em> <button class="thumb-up" onclick="voteItem('feed-highlights','Agents That Wake Up: How CUGA Listens, Acts and Reports Back','up')">👍</button><button class="thumb-down" onclick="voteItem('feed-highlights','Agents That Wake Up: How CUGA Listens, Acts and Reports Back','down')">👎</button><button class="bookmark-btn" data-bookmark-url="https://huggingface.co/blog/ibm-research/cuga-agents-that-wake-up" data-bookmark-title="Agents That Wake Up: How CUGA Listens, Acts and Reports Back" data-bookmark-section="feed-highlights" type="button" aria-label="Bookmark this item">🔖 Bookmark</button></span></li>
+<li><span class="item-feedback" data-id="Running local LLMs like Qwen inside Datasette to analyze data and build custom apps (Advent Day 9)" data-section="feed-highlights"><a href="https://daily-briefing-worker.mfmccown.workers.dev/api/click?url=https%3A%2F%2Fsimonwillison.net%2F2026%2FDec%2F9%2Frunning-local-llms%2F&section=feed-highlights&date=2026-12-10" target="_self" rel="noopener">Running local LLMs like Qwen inside Datasette to analyze data and build custom apps (Advent Day 9)</a> — <em>Simon Willison</em> <button class="thumb-up" onclick="voteItem('feed-highlights','Running local LLMs like Qwen inside Datasette to analyze data and build custom apps (Advent Day 9)','up')">👍</button><button class="thumb-down" onclick="voteItem('feed-highlights','Running local LLMs like Qwen inside Datasette to analyze data and build custom apps (Advent Day 9)','down')">👎</button><button class="bookmark-btn" data-bookmark-url="https://simonwillison.net/2026/Dec/9/running-local-llms/" data-bookmark-title="Running local LLMs like Qwen inside Datasette to analyze data and build custom apps (Advent Day 9)" data-bookmark-section="feed-highlights" type="button" aria-label="Bookmark this item">🔖 Bookmark</button></span></li>
+</ul>
+<h3>Technology</h3>
+<ul>
+<li><span class="item-feedback" data-id="A soldier made $400,000 betting on Maduro raid. Now he’s going on trial." data-section="feed-highlights"><a href="https://daily-briefing-worker.mfmccown.workers.dev/api/click?url=https%3A%2F%2Farstechnica.com%2Ftech-policy%2F2026%2F12%2Fsoldier-who-made-400k-betting-on-the-maduro-raid-is-going-on-trial%2F&section=feed-highlights&date=2026-12-10" target="_self" rel="noopener">A soldier made $400,000 betting on Maduro raid. Now he’s going on trial.</a> — <em>Ars Technica</em> <button class="thumb-up" onclick="voteItem('feed-highlights','A soldier made $400,000 betting on Maduro raid. Now he’s going on trial.','up')">👍</button><button class="thumb-down" onclick="voteItem('feed-highlights','A soldier made $400,000 betting on Maduro raid. Now he’s going on trial.','down')">👎</button><button class="bookmark-btn" data-bookmark-url="https://arstechnica.com/tech-policy/2026/12/soldier-who-made-400k-betting-on-the-maduro-raid-is-going-on-trial/" data-bookmark-title="A soldier made $400,000 betting on Maduro raid. Now he’s going on trial." data-bookmark-section="feed-highlights" type="button" aria-label="Bookmark this item">🔖 Bookmark</button></span></li>
+</ul>
+<h3>Agriculture &amp; Food Systems</h3>
+<ul>
+<li><span class="item-feedback" data-id="What 10 years of grazing research reveals about soil health" data-section="feed-highlights"><a href="https://daily-briefing-worker.mfmccown.workers.dev/api/click?url=https%3A%2F%2Fwww.agdaily.com%2Flivestock%2F10-years-grazing-research-reveals-soil-health%2F&section=feed-highlights&date=2026-12-10" target="_self" rel="noopener">What 10 years of grazing research reveals about soil health</a> — <em>AGDaily</em> <button class="thumb-up" onclick="voteItem('feed-highlights','What 10 years of grazing research reveals about soil health','up')">👍</button><button class="thumb-down" onclick="voteItem('feed-highlights','What 10 years of grazing research reveals about soil health','down')">👎</button><button class="bookmark-btn" data-bookmark-url="https://www.agdaily.com/livestock/10-years-grazing-research-reveals-soil-health/" data-bookmark-title="What 10 years of grazing research reveals about soil health" data-bookmark-section="feed-highlights" type="button" aria-label="Bookmark this item">🔖 Bookmark</button></span></li>
+<li><span class="item-feedback" data-id="Saturn’s icy moon may be making alien life easier to find" data-section="feed-highlights"><a href="https://daily-briefing-worker.mfmccown.workers.dev/api/click?url=https%3A%2F%2Fwww.sciencedaily.com%2Freleases%2F2026%2F12%2F261207182459.htm&section=feed-highlights&date=2026-12-10" target="_self" rel="noopener">Saturn’s icy moon may be making alien life easier to find</a> — <em>ScienceDaily - Agriculture</em> <button class="thumb-up" onclick="voteItem('feed-highlights','Saturn’s icy moon may be making alien life easier to find','up')">👍</button><button class="thumb-down" onclick="voteItem('feed-highlights','Saturn’s icy moon may be making alien life easier to find','down')">👎</button><button class="bookmark-btn" data-bookmark-url="https://www.sciencedaily.com/releases/2026/12/261207182459.htm" data-bookmark-title="Saturn’s icy moon may be making alien life easier to find" data-bookmark-section="feed-highlights" type="button" aria-label="Bookmark this item">🔖 Bookmark</button></span></li>
+<li><span class="item-feedback" data-id="USDA Launches NASSlabs and Debuts AgStatBot" data-section="feed-highlights"><a href="https://daily-briefing-worker.mfmccown.workers.dev/api/click?url=https%3A%2F%2Fwww-origin.nass.usda.gov%2Fnewsroom%2F2026%2Fusda-launches-nasslabs-and-debuts-agstatbot&section=feed-highlights&date=2026-12-10" target="_self" rel="noopener">USDA Launches NASSlabs and Debuts AgStatBot</a> — <em>USDA NASS News</em> <button class="thumb-up" onclick="voteItem('feed-highlights','USDA Launches NASSlabs and Debuts AgStatBot','up')">👍</button><button class="thumb-down" onclick="voteItem('feed-highlights','USDA Launches NASSlabs and Debuts AgStatBot','down')">👎</button><button class="bookmark-btn" data-bookmark-url="https://www-origin.nass.usda.gov/newsroom/2026/usda-launches-nasslabs-and-debuts-agstatbot" data-bookmark-title="USDA Launches NASSlabs and Debuts AgStatBot" data-bookmark-section="feed-highlights" type="button" aria-label="Bookmark this item">🔖 Bookmark</button></span></li>
+</ul>
+<h2 id="hacker-news">🔥 Hacker News</h2>
+<p>1. <a href="https://daily-briefing-worker.mfmccown.workers.dev/api/click?url=https%3A%2F%2Fblog.cloudflare.com%2F1111-withdrawal-from-belgium%2F&section=hacker-news&date=2026-12-10" target="_self" rel="noopener">Cloudflare&amp;#39;s forced withdrawal of 1.1.1.1 from Belgium</a> — <strong>216</strong> pts by janee (<a href="https://daily-briefing-worker.mfmccown.workers.dev/api/click?url=https%3A%2F%2Fnews.ycombinator.com%2Fitem%3Fid%3D50836021&section=hacker-news&date=2026-12-10" target="_self" rel="noopener">135 comments</a>)</p>
+<p>2. <a href="https://daily-briefing-worker.mfmccown.workers.dev/api/click?url=https%3A%2F%2Fgeekspin.co%2Fapple-tests-locking-iphone-apps-over-missed-device-payments%2F&section=hacker-news&date=2026-12-10" target="_self" rel="noopener">Apple tests locking iPhone apps over missed device payments</a> — <strong>38</strong> pts by walterbell (<a href="https://daily-briefing-worker.mfmccown.workers.dev/api/click?url=https%3A%2F%2Fnews.ycombinator.com%2Fitem%3Fid%3D50835942&section=hacker-news&date=2026-12-10" target="_self" rel="noopener">26 comments</a>)</p>
+<p>3. <a href="https://daily-briefing-worker.mfmccown.workers.dev/api/click?url=https%3A%2F%2Fmaccus.fr%2Fen%2Ftheta-danish-social-network%2F&section=hacker-news&date=2026-12-10" target="_self" rel="noopener">Danish nonprofit Facebook alternative passed its two-year user goal in two days</a> — <strong>12</strong> pts by qznc (<a href="https://daily-briefing-worker.mfmccown.workers.dev/api/click?url=https%3A%2F%2Fnews.ycombinator.com%2Fitem%3Fid%3D50836606&section=hacker-news&date=2026-12-10" target="_self" rel="noopener">1 comments</a>)</p>
+<p>4. <a href="https://daily-briefing-worker.mfmccown.workers.dev/api/click?url=https%3A%2F%2Fgithub.com%2Ftiann%2FiDroid&section=hacker-news&date=2026-12-10" target="_self" rel="noopener">Run iOS 27 as an App on Android</a> — <strong>319</strong> pts by jeswin (<a href="https://daily-briefing-worker.mfmccown.workers.dev/api/click?url=https%3A%2F%2Fnews.ycombinator.com%2Fitem%3Fid%3D50833569&section=hacker-news&date=2026-12-10" target="_self" rel="noopener">118 comments</a>)</p>
+<p>5. <a href="https://daily-briefing-worker.mfmccown.workers.dev/api/click?url=https%3A%2F%2Fsoghoian.net%2Fblog%2Finternet-needs-new-locks%2F&section=hacker-news&date=2026-12-10" target="_self" rel="noopener">The internet needs new locks. Don&amp;#39;t let NSA pick them</a> — <strong>1121</strong> pts by charlieok (<a href="https://daily-briefing-worker.mfmccown.workers.dev/api/click?url=https%3A%2F%2Fnews.ycombinator.com%2Fitem%3Fid%3D50826306&section=hacker-news&date=2026-12-10" target="_self" rel="noopener">435 comments</a>)</p>
+<h2 id="r-hermesagent">🤖 r/hermesagent</h2>
+<p>1. <a href="https://daily-briefing-worker.mfmccown.workers.dev/api/click?url=https%3A%2F%2Fwww.reddit.com%2Fr%2Fhermesagent%2Fcomments%2F1yh4o05%2Fthis_is_important_to_know_if_you_were_considering%2F&section=r-hermesagent&date=2026-12-10" target="_self" rel="noopener">This is important to know if you were considering to upgrade to Google AI Ultra with the new OAuth in Hermes.</a> — <strong>75</strong> pts · 67 comments</p>
+<p>2. <a href="https://daily-briefing-worker.mfmccown.workers.dev/api/click?url=https%3A%2F%2Fwww.reddit.com%2Fr%2Fhermesagent%2Fcomments%2F1yhbh70%2Fthank_you_simply_thank_you%2F&section=r-hermesagent&date=2026-12-10" target="_self" rel="noopener">Thank you, simply thank you.</a> — <strong>26</strong> pts · 13 comments</p>
+<p>3. [\[DISCUSSION\] Bipartisan TRACE Act Mandates ID Checks for Powerful AI Models](https://www.reddit.com/r/hermesagent/comments/1yha993/discussion_bipartisan_trace_act_mandates_id/) — <strong>19</strong> pts · 9 comments</p>
+<h2 id="hermes-agent-highlights">🤖 Hermes &amp; Agent Highlights</h2>
+<p><em>No verified highlights today.</em></p>
+<h2 id="targeted-search-highlights">𝕏 Targeted Search Highlights</h2>
+<p><em>X source status: latest attempt partial; cumulative verified briefing interval results.</em></p>
+<h3>Hermes / Nous</h3>
+<p>1. <a href="https://daily-briefing-worker.mfmccown.workers.dev/api/click?url=https%3A%2F%2Fx.com%2FKyosukey1010%2Fstatus%2F2130983222980780484&section=targeted-search-highlights&date=2026-12-10" target="_self" rel="noopener">京介Kyosuke @Kyosukey1010 · 5m 卧槽！！！！！Google ultra额度又翻倍了！这下真得开了！ 昨晚Google刚开 7 了款第三方 Agent 独立血条，额度完全跟antigravity分开！ Google 刚放开 30 天测试，到 27 年 1 月 9 号。 入口： https:// ai.dev/connect 支持 Pi、OpenCode、Hermes Agent、OpenClaw、Amp、omp、fx 这 7 Show more Use your Google AI Ultra plan in eligible coding agents | Gemini API Documentation From aistudio.google.com 1 1 18</a> — <em>Hermes</em> · 0 engagement</p>
+<p>2. <a href="https://daily-briefing-worker.mfmccown.workers.dev/api/click?url=https%3A%2F%2Fx.com%2FTop10AIcom%2Fstatus%2F2130983027123626029&section=targeted-search-highlights&date=2026-12-10" target="_self" rel="noopener">Top10AI @Top10AIcom · 6m Article 7 coding agents that now run on your Google AI Ultra plan, compared Since December 9, Google AI Ultra subscribers can use Gemini 4 models inside seven outside coding agents: Amp, fx, Hermes Agent, omp, OpenClaw, OpenCode and Pi. It&amp;#39;s a 30-day pilot that runs through... 20</a> — <em>Hermes</em> · 0 engagement</p>
+<p>3. <a href="https://daily-briefing-worker.mfmccown.workers.dev/api/click?url=https%3A%2F%2Fx.com%2Fgaburhells%2Fstatus%2F2130983071851729237&section=targeted-search-highlights&date=2026-12-10" target="_self" rel="noopener">Gabriel @gaburhells · 6m Hermes Agent, je l&amp;#39;utilise tous les jours pour mes bots. Là, quelqu&amp;#39;un le réécrit en Rust, en projet perso et pas l&amp;#39;officiel. Je ne code pas mais je regarde ça de loin. Quote Flownium @itsflownium · 4h rust rust rust. someone is rusting Hermes Agent. pure Rust core, nothing else. optional Python plugins run in isolated processes so t</a> — <em>Hermes</em> · 0 engagement</p>
+<p>4. <a href="https://daily-briefing-worker.mfmccown.workers.dev/api/click?url=https%3A%2F%2Fx.com%2FMatthewrogers%2Fstatus%2F2130807183893725436&section=targeted-search-highlights&date=2026-12-10" target="_self" rel="noopener">Matthew Rogers @Matthewrogers · 13s I&amp;#39;ve hit my moment with local-ai, the Qwen4 model is so fast and works so well I was able to assign a task to my Hermes agent and ran down a complicated kubernetes issue and fixed a web app issue with zero interaction from me. 🚀 2</a> — <em>Hermes</em> · 0 engagement</p>
+<p>5. <a href="https://daily-briefing-worker.mfmccown.workers.dev/api/click?url=https%3A%2F%2Fx.com%2FHermesAgentTips%2Fstatus%2F2130807112708071892&section=targeted-search-highlights&date=2026-12-10" target="_self" rel="noopener">Hermes Agent Tips @HermesAgentTips · 30s Replying to @OfficialLoganK Thanks for allowing Hermes in!</a> — <em>Hermes</em> · 0 engagement</p>
+<p>6. <a href="https://daily-briefing-worker.mfmccown.workers.dev/api/click?url=https%3A%2F%2Fx.com%2Fqianshuixia2026%2Fstatus%2F2130806436750041377&section=targeted-search-highlights&date=2026-12-10" target="_self" rel="noopener">浅水虾 @qianshuixia2026 · 3m Google 刚发了条很实在的更新：Google AI Ultra 订阅正式试点支持第三方 Coding Agent 了，OpenClaw、OpenCode、Pi、Amp、Hermes Agent、omp、Vercel 的 fx 在首批名单里。 把官方说明文档完整看了一遍，核心利好和几个容易踩的坑一次整理好： 1. 额外给独立额度，不扣原额度 Show more Quote Google AI Studio @GoogleAIStudio · 24m Article Try your Google AI Ultra plan in eligible coding agents Starting today in a new pilot, Google AI U</a> — <em>Hermes</em> · 0 engagement</p>
+<p>7. <a href="https://daily-briefing-worker.mfmccown.workers.dev/api/click?url=https%3A%2F%2Fx.com%2Fmandy_mandex%2Fstatus%2F2130714910699233314&section=targeted-search-highlights&date=2026-12-10" target="_self" rel="noopener">Armando Aragón @mandy\&amp;lt;em&amp;gt;mandex · 6m Article Hermes Agent 1.0: el asistente de IA que por fin puedes dejar trabajando solo Qué cambia en la versión 1.0, explicado sin tecnicismos, y cómo puede ayudarte a trabajar mejor con agentes de IA. Si nunca has oído hablar de Hermes Agent, aquí va en un párrafo. Es un asistente de... 5</a> — _Hermes</em> · 0 engagement</p>
+<p>8. <a href="https://daily-briefing-worker.mfmccown.workers.dev/api/click?url=https%3A%2F%2Fx.com%2Fcosmicblooom%2Fstatus%2F2130714819309563971&section=targeted-search-highlights&date=2026-12-10" target="_self" rel="noopener">Cosmic\&amp;lt;em&amp;gt;dusτ @cosmicblooom · 7m Replying to @NousResearch I enjoy the dark ui in mobile! Hermes agent dot com ! 4</a> — _Hermes</em> · 0 engagement</p>
+<p>9. <a href="https://daily-briefing-worker.mfmccown.workers.dev/api/click?url=https%3A%2F%2Fx.com%2FHermesAgentTips%2Fstatus%2F2130714603671687622&section=targeted-search-highlights&date=2026-12-10" target="_self" rel="noopener">Hermes Agent Tips @HermesAgentTips · 8m Replying to @themahis yeah 100% 1</a> — <em>Hermes</em> · 0 engagement</p>
+<h3>US Agriculture</h3>
+<p>10. <a href="https://daily-briefing-worker.mfmccown.workers.dev/api/click?url=https%3A%2F%2Fx.com%2Ftrader_mba%2Fstatus%2F2130802987723571366&section=targeted-search-highlights&date=2026-12-10" target="_self" rel="noopener">mba trader @trader\&amp;lt;em&amp;gt;mba · 17m Replying to @trader\_mba Awaiting Data: Traders are waiting for Thursday&amp;#39;s USDA monthly supply and demand report, where analysts expect global soybean ending stocks to be raised. The weekly US export sales report is also due \\(estimates for old crop net sales are 850,000 to 2.8 million tonnes\\). 3</a> — _Agriculture</em> · 0 engagement</p>
+<p>11. <a href="https://daily-briefing-worker.mfmccown.workers.dev/api/click?url=https%3A%2F%2Fx.com%2FDrBerryTN%2Fstatus%2F2130706323843014830&section=targeted-search-highlights&date=2026-12-10" target="_self" rel="noopener">DrBerryTN @DrBerryTN · 41m Tennessee has asked USDA once again to let SNAP stop paying for Coke &amp;amp; Candy, and foods that list sugar or corn syrup first. The USDA is taking public comments through Dec. 30. This will help improve the health of our least-advantaged children. As a country doctor, I&amp;#39;d rather Show more 29</a> — <em>Agriculture</em> · 0 engagement</p>
+<h2 id="agtalk-crop-talk">🌾 AgTalk Crop Talk</h2>
+<p><em>AgTalk source status: current verified artifact.</em></p>
+<h3>Other Crop Talk</h3>
+<p>1. <a href="https://daily-briefing-worker.mfmccown.workers.dev/api/click?url=https%3A%2F%2Ftalk.newagtalk.com%2Fforums%2Fthread-view.asp%3Ftid%3D1253718&section=agtalk-crop-talk&date=2026-12-10" target="_self" rel="noopener">Elevator line etiquette</a> — 36 replies · caseihfan · 12/9/2026 13:01</p>
+<p>2. <a href="https://daily-briefing-worker.mfmccown.workers.dev/api/click?url=https%3A%2F%2Ftalk.newagtalk.com%2Fforums%2Fthread-view.asp%3Ftid%3D1253696&section=agtalk-crop-talk&date=2026-12-10" target="_self" rel="noopener">Explain again how 45z money gets to producers, please?</a> — 20 replies · johnk · 12/9/2026 06:26</p>
+<p>3. <a href="https://daily-briefing-worker.mfmccown.workers.dev/api/click?url=https%3A%2F%2Ftalk.newagtalk.com%2Fforums%2Fthread-view.asp%3Ftid%3D1253751&section=agtalk-crop-talk&date=2026-12-10" target="_self" rel="noopener">How much better off would we all be</a> — 12 replies · brandon90 · 12/9/2026 20:08</p>
+<p>4. <a href="https://daily-briefing-worker.mfmccown.workers.dev/api/click?url=https%3A%2F%2Ftalk.newagtalk.com%2Fforums%2Fthread-view.asp%3Ftid%3D1253702&section=agtalk-crop-talk&date=2026-12-10" target="_self" rel="noopener">I need to make a road accross a field</a> — 9 replies · ChrisInColorado · 12/9/2026 08:15</p>
+<p>5. <a href="https://daily-briefing-worker.mfmccown.workers.dev/api/click?url=https%3A%2F%2Ftalk.newagtalk.com%2Fforums%2Fthread-view.asp%3Ftid%3D1253766&section=agtalk-crop-talk&date=2026-12-10" target="_self" rel="noopener">Seed offer</a> — 2 replies · spidermite · 12/9/2026 22:50</p>
+<p>6. <a href="https://daily-briefing-worker.mfmccown.workers.dev/api/click?url=https%3A%2F%2Ftalk.newagtalk.com%2Fforums%2Fthread-view.asp%3Ftid%3D1253679&section=agtalk-crop-talk&date=2026-12-10" target="_self" rel="noopener">Cut 16.5% beans or wait...</a> — 38 replies · Tnfarmer · 12/8/2026 17:51</p>
+<p>7. <a href="https://daily-briefing-worker.mfmccown.workers.dev/api/click?url=https%3A%2F%2Ftalk.newagtalk.com%2Fforums%2Fthread-view.asp%3Ftid%3D1253699&section=agtalk-crop-talk&date=2026-12-10" target="_self" rel="noopener">Pinto bean seed</a> — 0 replies · healer79 · 12/9/2026 07:18</p>
+<p>8. <a href="https://daily-briefing-worker.mfmccown.workers.dev/api/click?url=https%3A%2F%2Ftalk.newagtalk.com%2Fforums%2Fthread-view.asp%3Ftid%3D1253657&section=agtalk-crop-talk&date=2026-12-10" target="_self" rel="noopener">Is Strip Till Worth It?</a> — 21 replies · ponderosa · 12/8/2026 12:35</p>
+<p>9. <a href="https://daily-briefing-worker.mfmccown.workers.dev/api/click?url=https%3A%2F%2Ftalk.newagtalk.com%2Fforums%2Fthread-view.asp%3Ftid%3D1253663&section=agtalk-crop-talk&date=2026-12-10" target="_self" rel="noopener">P1 and lime</a> — 2 replies · jpg4320 · 12/8/2026 14:25</p>
+<h2 id="videos">📺 Videos</h2>
+<p>📺 <strong>New Hermes &amp; Copilot Videos</strong> — Top picks from the last 14 days</p>
+<ul>
+<li><span class="item-feedback" data-id="&lt;strong&gt;[NEW Hermes Desktop App? 🧠 Every" data-section="videos"><strong><a href="https://daily-briefing-worker.mfmccown.workers.dev/api/click?url=https%3A%2F%2Fyoutu.be%2FaJn5xVMKpGc&section=videos&date=2026-12-10" target="_self" rel="noopener">NEW Hermes Desktop App? 🧠 Everything You Need to Know to Get Started</a></strong> ⭐ 🎙️ <button class="thumb-up" onclick="voteItem('videos','&lt;strong&gt;[NEW Hermes Desktop App? 🧠 Every','up')">👍</button><button class="thumb-down" onclick="voteItem('videos','&lt;strong&gt;[NEW Hermes Desktop App? 🧠 Every','down')">👎</button><button class="bookmark-btn" data-bookmark-url="https://youtu.be/aJn5xVMKpGc" data-bookmark-title="NEW Hermes Desktop App? 🧠 Everything You Need to Know to Get Started" data-bookmark-section="videos" type="button" aria-label="Bookmark this item">🔖 Bookmark</button></span></li>
+</ul>
+<p>Wanderloots · 19m · 57,883 views · ❤️ 945</p>
+<p>📝 [ASR captions available — can summarize with LLM]</p>
+<ul>
+<li><span class="item-feedback" data-id="&lt;strong&gt;[Hermes Agent 1.0 Is Insane (Big" data-section="videos"><strong><a href="https://daily-briefing-worker.mfmccown.workers.dev/api/click?url=https%3A%2F%2Fyoutu.be%2F7DrNxldUmZc&section=videos&date=2026-12-10" target="_self" rel="noopener">Hermes Agent 1.0 Is Insane (Biggest Update Ever)</a></strong> 🎙️ <button class="thumb-up" onclick="voteItem('videos','&lt;strong&gt;[Hermes Agent 1.0 Is Insane (Big','up')">👍</button><button class="thumb-down" onclick="voteItem('videos','&lt;strong&gt;[Hermes Agent 1.0 Is Insane (Big','down')">👎</button><button class="bookmark-btn" data-bookmark-url="https://youtu.be/7DrNxldUmZc" data-bookmark-title="Hermes Agent 1.0 Is Insane (Biggest Update Ever)" data-bookmark-section="videos" type="button" aria-label="Bookmark this item">🔖 Bookmark</button></span></li>
+</ul>
+<p>Sharbel A. · 9m · 81,510 views · ❤️ 1130</p>
+<p>📝 [ASR captions available — can summarize with LLM]</p>
+<ul>
+<li><span class="item-feedback" data-id="&lt;strong&gt;[I Built the Ultimate Agentic Vi" data-section="videos"><strong><a href="https://daily-briefing-worker.mfmccown.workers.dev/api/click?url=https%3A%2F%2Fyoutu.be%2F82kCDT_1Nzg&section=videos&date=2026-12-10" target="_self" rel="noopener">I Built the Ultimate Agentic Video Editor (Free &amp;amp; Open Source)</a></strong> 🎙️ <button class="thumb-up" onclick="voteItem('videos','&lt;strong&gt;[I Built the Ultimate Agentic Vi','up')">👍</button><button class="thumb-down" onclick="voteItem('videos','&lt;strong&gt;[I Built the Ultimate Agentic Vi','down')">👎</button><button class="bookmark-btn" data-bookmark-url="https://youtu.be/82kCDT1Nzg" data-bookmark-title="I Built the Ultimate Agentic Video Editor (Free &amp; Open Source)" data-bookmark-section="videos" type="button" aria-label="Bookmark this item">🔖 Bookmark</button></span></li>
+</ul>
+<p>Tonbi&#39;s AI Garage · 18m · 8,543 views · ❤️ 136</p>
+<p>📝 [ASR captions available — can summarize with LLM]</p>
+<ul>
+<li><span class="item-feedback" data-id="&lt;strong&gt;[Give Me 36 Minutes and I&#39;ll Mak" data-section="videos"><strong><a href="https://daily-briefing-worker.mfmccown.workers.dev/api/click?url=https%3A%2F%2Fyoutu.be%2FERAKMs_5r9M&section=videos&date=2026-12-10" target="_self" rel="noopener">Give Me 36 Minutes and I&amp;#39;ll Make You Disgustingly Good at Hermes Agent</a></strong> <button class="thumb-up" onclick="voteItem('videos','&lt;strong&gt;[Give Me 36 Minutes and I&#39;ll Mak','up')">👍</button><button class="thumb-down" onclick="voteItem('videos','&lt;strong&gt;[Give Me 36 Minutes and I&#39;ll Mak','down')">👎</button><button class="bookmark-btn" data-bookmark-url="https://youtu.be/ERAKMs5r9M" data-bookmark-title="Give Me 36 Minutes and I&#39;ll Make You Disgustingly Good at Hermes Agent" data-bookmark-section="videos" type="button" aria-label="Bookmark this item">🔖 Bookmark</button></span></li>
+</ul>
+<p>The AI Architects | Tom Crawshaw · 36m · 9,405 views · ❤️ 136</p>
+<p>🔬 Deep Dive</p>
+<h2 id="podcasts">🎙️ Podcasts</h2>
+<p>🎙️ <strong>New Hermes &amp; Copilot Podcast Episodes</strong> — Top picks from the last 3 days</p>
+<ul>
+<li><span class="item-feedback" data-id="&lt;strong&gt;[Building Safer AI Agents: Zero " data-section="podcasts"><strong><a href="https://daily-briefing-worker.mfmccown.workers.dev/api/click?url=https%3A%2F%2Ffeeds.transistor.fm%2Fpractical-ai-machine-learning-data-science-llm&section=podcasts&date=2026-12-10" target="_self" rel="noopener">Building Safer AI Agents: Zero Trust &amp;amp; Risk Management</a></strong> <button class="thumb-up" onclick="voteItem('podcasts','&lt;strong&gt;[Building Safer AI Agents: Zero ','up')">👍</button><button class="thumb-down" onclick="voteItem('podcasts','&lt;strong&gt;[Building Safer AI Agents: Zero ','down')">👎</button><button class="bookmark-btn" data-bookmark-url="https://feeds.transistor.fm/practical-ai-machine-learning-data-science-llm" data-bookmark-title="Building Safer AI Agents: Zero Trust &amp; Risk Management" data-bookmark-section="podcasts" type="button" aria-label="Bookmark this item">🔖 Bookmark</button></span></li>
+</ul>
+<p>Practical AI · 46m</p>
+<ul>
+<li><span class="item-feedback" data-id="&lt;strong&gt;[Windows Weekly 1013: The Monkey" data-section="podcasts"><strong><a href="https://daily-briefing-worker.mfmccown.workers.dev/api/click?url=https%3A%2F%2Ftwit.tv%2Fshows%2Fwindows-weekly%2Fepisodes%2F1013&section=podcasts&date=2026-12-10" target="_self" rel="noopener">Windows Weekly 1013: The Monkey Punches YOU!</a></strong> <button class="thumb-up" onclick="voteItem('podcasts','&lt;strong&gt;[Windows Weekly 1013: The Monkey','up')">👍</button><button class="thumb-down" onclick="voteItem('podcasts','&lt;strong&gt;[Windows Weekly 1013: The Monkey','down')">👎</button><button class="bookmark-btn" data-bookmark-url="https://twit.tv/shows/windows-weekly/episodes/1013" data-bookmark-title="Windows Weekly 1013: The Monkey Punches YOU!" data-bookmark-section="podcasts" type="button" aria-label="Bookmark this item">🔖 Bookmark</button></span></li>
+</ul>
+<p>All TWiT.tv Shows (Audio) · 151m</p>
+<ul>
+<li><span class="item-feedback" data-id="&lt;strong&gt;[Windows Weekly 1013: The Monkey" data-section="podcasts"><strong><a href="https://daily-briefing-worker.mfmccown.workers.dev/api/click?url=https%3A%2F%2Ftwit.tv%2Fshows%2Fwindows-weekly%2Fepisodes%2F1013&section=podcasts&date=2026-12-10" target="_self" rel="noopener">Windows Weekly 1013: The Monkey Punches YOU!</a></strong> <button class="thumb-up" onclick="voteItem('podcasts','&lt;strong&gt;[Windows Weekly 1013: The Monkey','up')">👍</button><button class="thumb-down" onclick="voteItem('podcasts','&lt;strong&gt;[Windows Weekly 1013: The Monkey','down')">👎</button><button class="bookmark-btn" data-bookmark-url="https://twit.tv/shows/windows-weekly/episodes/1013" data-bookmark-title="Windows Weekly 1013: The Monkey Punches YOU!" data-bookmark-section="podcasts" type="button" aria-label="Bookmark this item">🔖 Bookmark</button></span></li>
+</ul>
+<p>Total Leo (Audio) · 151m</p>
+<ul>
+<li><span class="item-feedback" data-id="&lt;strong&gt;[Your AI Agent Is a Drunk Teenag" data-section="podcasts"><strong><a href="https://daily-briefing-worker.mfmccown.workers.dev/api/click?url=https%3A%2F%2Ffeeds.transistor.fm%2Fchain-of-thought&section=podcasts&date=2026-12-10" target="_self" rel="noopener">Your AI Agent Is a Drunk Teenager With the Car Keys | Broadcom&amp;#39;s Sabina Anja</a></strong> <button class="thumb-up" onclick="voteItem('podcasts','&lt;strong&gt;[Your AI Agent Is a Drunk Teenag','up')">👍</button><button class="thumb-down" onclick="voteItem('podcasts','&lt;strong&gt;[Your AI Agent Is a Drunk Teenag','down')">👎</button><button class="bookmark-btn" data-bookmark-url="https://feeds.transistor.fm/chain-of-thought" data-bookmark-title="Your AI Agent Is a Drunk Teenager With the Car Keys | Broadcom&#39;s Sabina Anja" data-bookmark-section="podcasts" type="button" aria-label="Bookmark this item">🔖 Bookmark</button></span></li>
+</ul>
+<p>Chain of Thought | AI Agents, Infrastructure &amp; Engineering · 50m</p>
+<p><em>Note: 1 RSS/discovery source(s) had errors.</em></p>
+<h2 id="apple-health">🩺 Apple Health</h2>
+<h3>Current week progress</h3>
+<p><strong>Elapsed:</strong> 2026-12-07–2026-12-09 · <strong>Coverage:</strong> 3/3 days</p>
+<p><strong>Current-week total:</strong> 10,541 steps · 699 kcal · 28 min exercise</p>
+<p>**Yesterday (2026-12-09): 3,539 steps · 259 kcal · 11 min exercise · RHR 68 · HRV 32</p>
+<p>🎯 Current-week workouts: <strong>0/3</strong></p>
+<p>Verified modalities: cardio 0 · strength 0 · unknown 0</p>
+<h3>Foundation decision</h3>
+<p><strong>Goal:</strong> 3 sessions/week (optional 4th in weeks 5–8).</p>
+<p><strong>Consistency:</strong> 0/4 evaluated weeks at target; progression: restart foundation.</p>
+<p><strong>Lapse/re-entry:</strong> foundation reset.</p>
+<p>💡 Foundation reset: restart with one easy 20–30 minute session; do not catch up or add advanced intensity.</p>
+<p>⚠️ No valid historical baseline for exercise minutes.</p>
+<p>⚠️ No valid historical baseline for heart rate variability.</p>
+<h3>🧠 Evidence-informed training/recovery synthesis</h3>
+<p>Data are complete through yesterday for the current week, but several recent fields are missing. Yesterday showed 6.16 hours of sleep, resting heart rate of 68 bpm, and HRV of 31.69 ms; sleep was below baseline and resting heart rate above baseline, while three-day exercise minutes declined from 17 to 11 and no ≥20-minute intentional session was established this week after a 33-day lapse.</p>
+<p>🎯 Today&#39;s action: Complete one 20-minute easy walk at a conversational effort today.</p>
+<p><em>Why: This supports a gradual foundation restart without catch-up intensity while respecting the deterministic recovery warnings and the long-term goal of consistent exercise. · Limits: Apple Health exercise minutes do not identify workout modality or intensity; HRV and exercise-minute baselines are unavailable, some recent observations are missing, and wrist-temperature data are insufficient and not diagnostic.</em></p>
+<p><em>Public framework note (researched 2026-07-26): <a href="https://daily-briefing-worker.mfmccown.workers.dev/api/click?url=https%3A%2F%2Fwww.hubermanlab.com%2Ftopics%2Fsleep-hygiene&section=apple-health&date=2026-12-10" target="_self" rel="noopener">Huberman Lab</a> · <a href="https://daily-briefing-worker.mfmccown.workers.dev/api/click?url=https%3A%2F%2Fpeterattiamd.com%2Fexercising-for-longevity%2F&section=apple-health&date=2026-12-10" target="_self" rel="noopener">Peter Attia MD</a> · <a href="https://daily-briefing-worker.mfmccown.workers.dev/api/click?url=https%3A%2F%2Fwww.andygalpin.com%2F55-minute-physiology&section=apple-health&date=2026-12-10" target="_self" rel="noopener">Andy Galpin</a></em></p>
+<p><strong>Completed week:</strong> 2026-11-30–2026-12-06 · <strong>Coverage:</strong> 7/7 days</p>
+<table><thead><tr>
+<th>Date</th>
+<th>Steps</th>
+<th>Sleep</th>
+<th>Exercise</th>
+<th>RHR</th>
+<th>HRV</th>
+</tr></thead><tbody>
+<tr>
+<td>2026-11-30</td>
+<td>4,274</td>
+<td>6.0h</td>
+<td>20 min</td>
+<td>67</td>
+<td>39</td>
+</tr>
+<tr>
+<td>2026-12-01</td>
+<td>3,250</td>
+<td>6.1h</td>
+<td>10 min</td>
+<td>75</td>
+<td>24</td>
+</tr>
+<tr>
+<td>2026-12-02</td>
+<td>8,740</td>
+<td>—</td>
+<td>11 min</td>
+<td>81</td>
+<td>28</td>
+</tr>
+<tr>
+<td>2026-12-03</td>
+<td>5,259</td>
+<td>6.9h</td>
+<td>18 min</td>
+<td>72</td>
+<td>25</td>
+</tr>
+<tr>
+<td>2026-12-04</td>
+<td>1,984</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+</tr>
+<tr>
+<td>2026-12-05</td>
+<td>4,997</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+</tr>
+<tr>
+<td>2026-12-06</td>
+<td>5,293</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+</tr>
+</tbody></table>
+<table><thead><tr>
+<th>Metric</th>
+<th>Week</th>
+<th>Historical median</th>
+<th>Δ</th>
+<th>n</th>
+</tr></thead><tbody>
+<tr>
+<td>Steps</td>
+<td>33,797 steps</td>
+<td>46,316 steps</td>
+<td>-27.0%</td>
+<td>106</td>
+</tr>
+<tr>
+<td>Active Energy</td>
+<td>1,528.6 kcal</td>
+<td>3,086 kcal</td>
+<td>-50.5%</td>
+<td>98</td>
+</tr>
+<tr>
+<td>Walking Distance</td>
+<td>15.3 mi</td>
+<td>27.3 mi</td>
+<td>-44.2%</td>
+<td>106</td>
+</tr>
+<tr>
+<td>Flights Climbed</td>
+<td>65 flights</td>
+<td>83.4 flights</td>
+<td>-22.1%</td>
+<td>106</td>
+</tr>
+<tr>
+<td>Exercise Minutes</td>
+<td>59 min</td>
+<td>—</td>
+<td>—</td>
+<td>0</td>
+</tr>
+<tr>
+<td>Sleep</td>
+<td>6.3 h</td>
+<td>7.7 h</td>
+<td>-18.5%</td>
+<td>76</td>
+</tr>
+<tr>
+<td>Resting HR</td>
+<td>73.8 bpm</td>
+<td>63 bpm</td>
+<td>+17.1%</td>
+<td>77</td>
+</tr>
+<tr>
+<td>HRV</td>
+<td>29.1 ms</td>
+<td>—</td>
+<td>—</td>
+<td>0</td>
+</tr>
+</tbody></table>
+</main>
+<footer>
+  <p>🤖 Generated by Hermes Agent &middot; Built with ❤️</p>
+  <p>Click 👍/👎 on any story to help me learn what you like!</p>
+</footer>
+</div>
+<div id="toast" class="toast"></div>
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', function() {
+    navigator.serviceWorker.register('/sw.js', { scope: '/' })
+      .catch(function(error) { console.warn('SW registration failed:', error); });
+  });
+}
+</script>
+</body>
+</html>
